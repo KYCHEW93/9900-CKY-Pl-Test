@@ -71,6 +71,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 body.itin header{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;pointer-events:none}body.itin header>*{pointer-events:auto}body.itin h1{text-shadow:0 0 6px var(--bg),0 0 14px var(--bg);transition:opacity .2s}body.itin.scrolled h1{opacity:0}body.itin::before{background:linear-gradient(to bottom,var(--bg),transparent)}
 .grow input.rem-in{min-width:0;width:100%;flex:none;font-size:.76rem;padding:3px 7px;border-radius:6px}.zone input.pick{min-width:0}.x.sd{font-size:.78rem;padding:2px 3px;opacity:.7;align-self:flex-start;margin-top:8px}.x.sd:hover{opacity:1}.stop .x{font-size:1.05rem;padding:0 4px}
 .chips{align-items:flex-start}.chip.hr{border-radius:14px;padding:6px 14px;display:inline-flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left}.cr{font-size:.72rem;font-weight:400;color:var(--muted);max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chip.sel .cr{color:inherit;opacity:.85}
+.dayinfo .based{flex-basis:100%;font-size:.76rem}
+.dayinfo{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:.8rem;color:var(--muted);margin:0 0 10px}#dayNote{margin:0 0 12px}.tchain{margin:0 0 12px;padding-left:20px}.tchain li{margin:4px 0;word-break:break-all}.tchain code{font-size:.82rem}.tcands{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}.tcand{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);cursor:pointer}.tdet{margin-top:12px}.tdet pre{white-space:pre-wrap;word-break:break-all;font-size:.75rem;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px;max-height:320px;overflow:auto}#tlink{flex:1}
 .trip-title{font-size:1.5rem;margin:0 0 14px;letter-spacing:-.02em}.tl{display:flex;gap:12px;padding:8px 0;border-top:1px solid var(--line)}.tl time{width:82px;flex:none;font-weight:700;color:var(--accent)}.tl span{font-weight:600;word-break:break-word}.day h3{margin:0 0 8px}#tripSel{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px;max-width:100%}
 #measureOut{margin:0 0 10px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}#measureOut[hidden]{display:none}.mtotal{font-size:1.6rem;font-weight:700;color:var(--accent);line-height:1.2}.mlegs{margin:4px 0 10px;font-size:1.05rem;line-height:1.5}.mbtns{display:flex;gap:10px;flex-wrap:wrap}.mm{font:700 14px "Bricolage Grotesque",system-ui,sans-serif;color:#0b3f3c;background:#fff;border:2px solid #0b7a75;padding:2px 9px;white-space:nowrap}
 .toolswrap{display:flex;flex-direction:column;gap:12px}
@@ -86,7 +88,7 @@ body.itin header{background:transparent;-webkit-backdrop-filter:none;backdrop-fi
 <div class="wrap">
 <header>
 <h1>Plan</h1>
-<nav aria-label="Pages"><button id="t-itinerary" data-p="itinerary">Itinerary</button><button id="t-map" data-p="map">Map</button><button id="t-planner" data-p="planner">Planner</button><button id="t-locations" data-p="locations">Locations</button></nav>
+<nav aria-label="Pages"><button id="t-itinerary" data-p="itinerary">Itinerary</button><button id="t-map" data-p="map">Map</button><button id="t-planner" data-p="planner">Planner</button><button id="t-locations" data-p="locations">Locations</button><button id="t-test" data-p="test">Test</button></nav>
 </header>
 <div class="toolswrap">
 <div class="tools"><label for="tripSel">Trip</label><select id="tripSel" aria-label="Trip"></select><input type="text" id="tripNew" placeholder="New trip title" aria-label="New trip title"><button class="btn" id="addTrip">Add trip</button></div>
@@ -104,6 +106,13 @@ body.itin header{background:transparent;-webkit-backdrop-filter:none;backdrop-fi
 <div id="mapInfo"></div>
 </section>
 
+<section class="page" id="pg-test" hidden>
+<h2 class="trip-title">Link test (temporary)</h2>
+<p class="hint">Paste a short Google Maps or Amap link, a full address, or Amap's embed code (the &lt;iframe …&gt; text). Short links are opened by your Supabase function; full addresses and embed code are read straight away. Nothing is saved until you press Pin.</p>
+<div class="bar"><input type="text" id="tlink" placeholder="Short link, full address, or embed code" aria-label="Link to test"><button class="btn" id="tgo">Resolve link</button></div>
+<div id="tout"></div>
+</section>
+
 <section class="page" id="pg-planner">
 <div class="tray" id="tray">
 <h2 id="trayTitle">Unassigned locations</h2>
@@ -116,6 +125,7 @@ body.itin header{background:transparent;-webkit-backdrop-filter:none;backdrop-fi
 <button class="btn" id="addDay">Add day</button>
 </div>
 <div id="dfPlan"></div>
+<div id="dayNote" class="hint"></div>
 <div class="days" id="days"></div>
 <div id="dlWrap"></div>
 </section>
@@ -130,7 +140,7 @@ body.itin header{background:transparent;-webkit-backdrop-filter:none;backdrop-fi
 <p class="hint" id="geoHint"></p>
 <div class="bar"><button class="btn alt" id="tplBtn">Download template</button><button class="btn alt" id="uplBtn">Add from template</button><input type="file" id="upl" accept=".csv,text/csv" hidden><span id="clrArea"></span><span class="tag" id="batchMsg" role="status"></span></div>
 <p class="hint">Fill in the Location, Remark and Link columns (Remark and Link are optional), save the file as CSV, then choose "Add from template". Names already in the list are skipped.</p>
-<p class="hint">Search can't find a place? Add it by name, then paste a full Google or Amap map address, or coordinates such as 3.1579, 101.7116 (latitude, longitude), in its row. The place is pinned on the Map page. Short links can't be read.</p>
+<p class="hint">Search can't find a place? Add it by name, then paste a full Google or Amap map address (or Amap's embed code), or coordinates such as 3.1579, 101.7116 (latitude, longitude), in its row. The place is pinned on the Map page. Short links can't be read.</p>
 <ul class="list" id="locList"></ul>
 </section>
 </div>
@@ -187,7 +197,7 @@ function render0(){
       var l=S.locs.find(function(x){return x.slot===s.id;});
       return '<div class="slot"><select class="st" data-slottime="'+s.id+'" aria-label="Edit time">'+opts(s.time)+'</select><div class="zone'+(l?' filled':'')+'" data-slot="'+s.id+'">'+(l?'<div class="stop"><div class="grow"><b draggable="true" data-id="'+l.id+'">'+nameHtml(l)+'</b>'+navLinks(l)+'<input type="text" class="rem-in" data-rem="'+l.id+'" value="'+esc(l.remark||"")+'" placeholder="Remark" aria-label="Remark for '+esc(l.name)+'"></div><button class="x" data-un="'+l.id+'" aria-label="Unassign '+esc(l.name)+'">&times;</button></div>':'<input type="text" class="pick" list="unDl" data-pick="'+s.id+'" placeholder="Type a place…" aria-label="Choose a location for this slot" autocomplete="off">')+'</div><button class="x sd" data-delslot="'+s.id+'" aria-label="Remove time slot">&#128465;</button></div>';
     }).join("");
-    return '<article class="day"><div class="day-head"><div><h3>'+fmt(d.date)+'</h3><span>'+slots.length+' slot'+(slots.length===1?'':'s')+'</span></div><button class="x" data-delday="'+d.id+'" aria-label="Remove day">&times;</button></div>'+
+    return '<article class="day"><div class="day-head"><div><h3>'+fmt(d.date)+'</h3><span>'+slots.length+' slot'+(slots.length===1?'':'s')+'</span></div><button class="x" data-delday="'+d.id+'" aria-label="Remove day">&times;</button></div>'+'<div class="dayinfo" data-dayinfo="'+d.id+'">'+dayInfoHtml(d)+'</div>'+
     '<div class="slots">'+(rows||'<p class="empty">No time slots yet.</p>')+'</div>'+
     '<div class="add-slot"><select data-sel="'+d.id+'" aria-label="Time">'+OPTS+'</select><button class="btn" data-addslot="'+d.id+'">Add slot</button></div></article>';
   }).join(""):'<p class="empty">Pick a date above and add your first day.</p>';
@@ -228,7 +238,7 @@ $("addDay").onclick=function(){
 function addLoc(){var v=$("newLoc").value.trim();if(!v)return;S.locs.push(picked&&picked.name===v?{id:uid(),name:v,slot:null,addr:picked.addr,lat:picked.lat,lon:picked.lon}:{id:uid(),name:v,slot:null});picked=null;hideGeo();$("newLoc").value="";save();render();focusNewRow(S.locs[S.locs.length-1].id);}
 $("addLoc").onclick=addLoc;
 $("newLoc").addEventListener("keydown",function(e){if(e.key==="Enter")addLoc();});
-function show(p){if(VIEWID)p="itinerary";if(p!=="locations"&&p!=="planner"&&p!=="map")p="itinerary";document.body.classList.toggle("itin",p==="itinerary");document.body.classList.toggle("mapv",p==="map");["itinerary","map","planner","locations"].forEach(function(n){$("pg-"+n).hidden=(n!==p);var b=$("t-"+n);if(n===p)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});if(p==="map")setTimeout(function(){renderMap();},0);}
+function show(p){if(VIEWID)p="itinerary";if(p!=="locations"&&p!=="planner"&&p!=="map"&&p!=="test")p="itinerary";document.body.classList.toggle("itin",p==="itinerary");document.body.classList.toggle("mapv",p==="map");["itinerary","map","planner","locations","test"].forEach(function(n){$("pg-"+n).hidden=(n!==p);var b=$("t-"+n);if(n===p)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});if(p==="map")setTimeout(function(){renderMap();},0);}
 document.querySelectorAll("nav button").forEach(function(b){b.onclick=function(){location.hash=b.dataset.p;window.scrollTo(0,0);};});
 window.addEventListener("hashchange",function(){show(location.hash.slice(1));});
 show(location.hash.slice(1));
@@ -257,7 +267,7 @@ document.addEventListener("click",function(e){
   renderTripActions();
 });
 function renderExtra(){
-  renderDayFilter();updateBg();ensureImages();if(mapOn())renderMap();renderShare();
+  ensureWeather();renderDayFilter();updateBg();ensureImages();if(mapOn())renderMap();renderShare();
   $("dlWrap").innerHTML='<datalist id="unDl">'+S.locs.filter(function(l){return !l.slot;}).map(function(l){return '<option value="'+esc(l.name)+'"></option>';}).join("")+'</datalist>';
   $("tripSel").innerHTML=A.trips.map(function(t){return '<option value="'+t.id+'"'+(t.id===A.cur?' selected':'')+'>'+esc(t.title)+'</option>';}).join("");
   var h='<h2 class="trip-title">'+esc(S.title)+'</h2>',any=false,cards="";
@@ -993,6 +1003,7 @@ function parseLink(v){
       var q=val.split(",");
       if(q.length>=2){var c=llObj(q[1],q[0]);if(c){p=c;return true;}}
       return false;});
+    if(!p){var pv=u.searchParams.get("p");if(pv){var pp=pv.split(",");if(pp.length>=3){var c3=llObj(pp[1],pp[2]);if(c3)p=c3;}}}
     if(!p){var lg=u.searchParams.get("lng")||u.searchParams.get("longitude"),lt=u.searchParams.get("lat")||u.searchParams.get("latitude");if(lg&&lt)p=llObj(lt,lg);}
     how="Amap link";
   }
@@ -1000,8 +1011,12 @@ function parseLink(v){
   if(!gps&&inChina(p.lat,p.lon)){var w=gcj2wgs(p.lat,p.lon);p={lat:w[1],lon:w[0]};how+=" (converted from China map coordinates)";}
   return {kind:"ok",lat:p.lat,lon:p.lon,how:how};
 }
+function extractSrc(v){
+  if(/<iframe/i.test(v)){var m=v.match(/src\s*=\s*["']([^"']+)["']/i);if(m)return m[1].replace(/&amp;/g,"&");}
+  return v;
+}
 function applyPaste(l,raw){
-  var v=String(raw||"").trim();
+  var v=extractSrc(String(raw||"").trim());
   delete linkMsgs[l.id];
   if(!v){l.link="";save();render();return;}
   var r=null;
@@ -1059,6 +1074,235 @@ function focusNewRow(id){
     if(!$("pg-locations").hidden)setTimeout(function(){$("newLoc").focus({preventScroll:true});},RM()?0:500);
   };
 })();
+var WX={dl:{},L:{},busy:false};
+function pad2(n){return (n<10?"0":"")+n;}
+function localDateStr(d){return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate());}
+function addDaysStr(s,n){var a=s.split("-"),d=new Date(Date.UTC(+a[0],+a[1]-1,+a[2]+n));return d.getUTCFullYear()+"-"+pad2(d.getUTCMonth()+1)+"-"+pad2(d.getUTCDate());}
+function lastYearStr(s){var a=s.split("-"),m=+a[1],d=+a[2];if(m===2&&d===29)d=28;return (+a[0]-1)+"-"+pad2(m)+"-"+pad2(d);}
+function sunTimes(dateStr,lat,lng){
+  var rad=Math.PI/180,dayMs=864e5,J1970=2440588,J2000=2451545,e=rad*23.4397,J0=0.0009;
+  var a=dateStr.split("-"),when=new Date(Date.UTC(+a[0],+a[1]-1,+a[2],12)-lng/15*3600e3);
+  var lw=rad*-lng,phi=rad*lat,d=when.valueOf()/dayMs-0.5+J1970-J2000;
+  var n=Math.round(d-J0-lw/(2*Math.PI)),ds=J0+(0+lw)/(2*Math.PI)+n;
+  var M=rad*(357.5291+0.98560028*ds);
+  var C=rad*(1.9148*Math.sin(M)+0.02*Math.sin(2*M)+0.0003*Math.sin(3*M)),L=M+C+rad*102.9372+Math.PI;
+  var dec=Math.asin(Math.sin(L)*Math.sin(e));
+  var Jnoon=J2000+ds+0.0053*Math.sin(M)-0.0069*Math.sin(2*L);
+  var h0=-0.833*rad,cosw=(Math.sin(h0)-Math.sin(phi)*Math.sin(dec))/(Math.cos(phi)*Math.cos(dec));
+  if(cosw>1)return {polar:"night"};
+  if(cosw<-1)return {polar:"day"};
+  var w=Math.acos(cosw),a2=J0+(w+lw)/(2*Math.PI)+n,Jset=J2000+a2+0.0053*Math.sin(M)-0.0069*Math.sin(2*L),Jrise=Jnoon-(Jset-Jnoon);
+  function from(j){return new Date((j+0.5-J1970)*dayMs);}
+  return {rise:from(Jrise),set:from(Jset)};
+}
+function fmtClock(date,tz,lon){
+  if(tz){try{return new Intl.DateTimeFormat("en-GB",{hour:"2-digit",minute:"2-digit",hour12:false,timeZone:tz}).format(date);}catch(e){}}
+  var d=new Date(date.getTime()+Math.round(lon/15)*3600e3);return pad2(d.getUTCHours())+":"+pad2(d.getUTCMinutes());
+}
+function seasonFor(lat,dateStr){
+  var m=+dateStr.slice(5,7);
+  if(Math.abs(lat)<=10)return "Tropical (little seasonal change)";
+  var s=(m===12||m<=2)?"Winter":(m<=5?"Spring":(m<=8?"Summer":"Autumn"));
+  if(lat<0)s={Winter:"Summer",Summer:"Winter",Spring:"Autumn",Autumn:"Spring"}[s];
+  return s;
+}
+function wxInfo(c){
+  c=+c;
+  if(c===0)return ["\u2600\ufe0f","Clear"];if(c===1)return ["\ud83c\udf24\ufe0f","Mostly clear"];if(c===2)return ["\u26c5","Partly cloudy"];if(c===3)return ["\u2601\ufe0f","Overcast"];
+  if(c===45||c===48)return ["\ud83c\udf2b\ufe0f","Fog"];if(c>=51&&c<=57)return ["\ud83c\udf26\ufe0f","Drizzle"];if(c>=61&&c<=67)return ["\ud83c\udf27\ufe0f","Rain"];
+  if(c>=71&&c<=77)return ["\u2744\ufe0f","Snow"];if(c>=80&&c<=82)return ["\ud83c\udf26\ufe0f","Rain showers"];if(c===85||c===86)return ["\ud83c\udf28\ufe0f","Snow showers"];
+  if(c>=95)return ["\u26c8\ufe0f","Thunderstorm"];return ["","Weather"];
+}
+function sunText(dateStr,loc,tz){
+  var s=sunTimes(dateStr,loc.lat,loc.lon);
+  if(s.polar)return s.polar==="day"?"Sun does not set":"Sun does not rise";
+  return "Sunrise "+fmtClock(s.rise,tz,loc.lon)+" \u00b7 Sunset "+fmtClock(s.set,tz,loc.lon);
+}
+function toPt(l){return {lat:Number(l.lat),lon:Number(l.lon),addr:String(l.addr||"")};}
+function clusterOf(pts){
+  if(!pts.length)return null;
+  var best=null;
+  pts.forEach(function(p){var mem=pts.filter(function(q){return hav(p,q)<=50000;});if(!best||mem.length>best.length)best=mem;});
+  var la=0,lo=0,cnt={};
+  best.forEach(function(p){la+=p.lat;lo+=p.lon;var parts=p.addr.split(",").map(function(x){return x.trim();}).filter(Boolean);if(parts.length){var k=parts.slice(-2).join(", ");cnt[k]=(cnt[k]||0)+1;}});
+  la/=best.length;lo/=best.length;
+  var lab="",mx=0;Object.keys(cnt).forEach(function(k){if(cnt[k]>mx){mx=cnt[k];lab=k;}});
+  return {lat:la,lon:lo,n:best.length,total:pts.length,label:lab||("the area around "+la.toFixed(2)+", "+lo.toFixed(2))};
+}
+function resolveDayLocs(){
+  var res={},prev=null,trip=clusterOf(S.locs.filter(hasCoords).map(toPt));
+  sortedDays().forEach(function(d){
+    var pts=daySlots(d).map(locAt).filter(function(l){return l&&hasCoords(l);}).map(toPt);
+    var c=clusterOf(pts),src="day";
+    if(!c){if(prev){c=prev;src="previous day";}else if(trip){c=trip;src="trip";}}
+    if(c){res[d.id]={lat:c.lat,lon:c.lon,n:c.n,total:c.total,label:c.label,src:src,key:c.lat.toFixed(2)+","+c.lon.toFixed(2)};if(src==="day")prev=c;}
+  });
+  return res;
+}
+function shortDate(s){var a=s.split("-");return new Date(+a[0],+a[1]-1,+a[2]).toLocaleDateString(undefined,{month:"short",day:"numeric"});}
+function dayInfoHtml(d){
+  var loc=WX.dl[d.id];if(!loc)return "";
+  var st=WX.L[loc.key]||{days:{},tz:""},e=st.days[d.date];
+  var based=loc.src==="day"?"Based on "+loc.label+" ("+loc.n+" of "+loc.total+" pinned places this day)":"Based on "+loc.label+" (no pinned places this day, so using "+(loc.src==="previous day"?"the previous day's area":"the trip's main area")+")";
+  var h='<span class="based">'+esc(based)+'</span><span>'+esc(sunText(d.date,loc,st.tz))+'</span><span>'+esc(seasonFor(loc.lat,d.date))+'</span>';
+  if(e&&e.code!=null){
+    var wi=wxInfo(e.code);
+    h+='<span>'+wi[0]+' '+esc(wi[1])+(e.kind==="lastyear"?' <em>(last year, same date)</em>':(e.kind==="actual"?' <em>(actual)</em>':''))+'</span>';
+    if(e.max!=null&&e.min!=null)h+='<span>Temp '+Math.round(e.min)+'\u2013'+Math.round(e.max)+'\u00b0C'+(e.mean!=null?' (avg '+Math.round(e.mean)+'\u00b0C)':'')+'</span>';
+    if(e.rh!=null)h+='<span>Humidity '+Math.round(e.rh)+'%</span>';
+    if(e.kind==="forecast"&&e.pop!=null)h+='<span>Rain chance '+Math.round(e.pop)+'%</span>';
+    else if(e.prec!=null)h+='<span>Rain '+(+e.prec).toFixed(1)+' mm</span>';
+  }else h+=WX.busy?'<span>Weather\u2026</span>':(st.err?'<span>Weather unavailable</span>':'');
+  return h;
+}
+function renderDayNote(){
+  var el=$("dayNote");if(!el)return;
+  if(!S.days.length){el.innerHTML="";return;}
+  var groups={},order=[];
+  sortedDays().forEach(function(d){var l=WX.dl[d.id];if(!l)return;if(!groups[l.key]){groups[l.key]={loc:l,dates:[]};order.push(l.key);}groups[l.key].dates.push(shortDate(d.date));});
+  if(!order.length){el.innerHTML="Add places from the map search to see sunrise, sunset, season and weather for each day. Places added without map data are ignored.";return;}
+  var errs=[];
+  el.innerHTML='Day info is estimated day by day, from the area that holds most of that day\'s pinned places. A day with no pinned places uses the previous day\'s area.<br>'+order.map(function(k){var g=groups[k],st=WX.L[k]||{};if(st.err)errs.push(st.err);return '<strong>'+esc(g.loc.label)+'</strong>: '+esc(g.dates.join(", "))+(st.tz?' ('+esc(st.tz)+')':' (time zone estimated from longitude)');}).join('<br>')+'<br>Sunrise and sunset are calculated; weather comes from Open-Meteo.'+(errs.length?' <em>'+esc(errs[0])+'</em>':'');
+}
+function refreshDayInfo(){
+  document.querySelectorAll("[data-dayinfo]").forEach(function(n){var d=S.days.find(function(x){return x.id===n.dataset.dayinfo;});if(d)n.innerHTML=dayInfoHtml(d);});
+  renderDayNote();
+}
+function wxGet(url){
+  var ctl=new AbortController(),t=setTimeout(function(){ctl.abort();},10000);
+  return fetch(url,{signal:ctl.signal}).then(function(r){clearTimeout(t);if(!r.ok)throw new Error("HTTP "+r.status);return r.json();},function(e){clearTimeout(t);throw (e&&e.name==="AbortError")?new Error("timed out"):e;});
+}
+function wxGetVars(base,full,basic){
+  return wxGet(base+full).catch(function(e){if(String(e&&e.message)==="HTTP 400")return wxGet(base+basic);throw e;});
+}
+var FC_FULL="weather_code,temperature_2m_max,temperature_2m_min,temperature_2m_mean,relative_humidity_2m_mean,precipitation_probability_max,precipitation_sum",FC_BASIC="weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum";
+var AR_FULL="weather_code,temperature_2m_max,temperature_2m_min,temperature_2m_mean,relative_humidity_2m_mean,precipitation_sum",AR_BASIC="weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum";
+function wxRec(dly,i,kind){
+  function g(k){return dly[k]?dly[k][i]:null;}
+  return {code:g("weather_code"),max:g("temperature_2m_max"),min:g("temperature_2m_min"),mean:g("temperature_2m_mean"),rh:g("relative_humidity_2m_mean"),pop:g("precipitation_probability_max"),prec:g("precipitation_sum"),kind:kind,ts:Date.now()};
+}
+function wxCacheLoad(key,st){
+  try{var c=JSON.parse(localStorage.getItem("plan-wx-v2")||"{}")[key];if(!c)return;
+    st.tz=c.tz||"";Object.keys(c.days||{}).forEach(function(dt){var e=c.days[dt],age=Date.now()-(e.ts||0),ttl=e.kind==="forecast"?3*3600e3:7*864e5;if(age<ttl)st.days[dt]=e;});}catch(e){}
+}
+function wxCacheSave(key,st){
+  try{var all=JSON.parse(localStorage.getItem("plan-wx-v2")||"{}");all[key]={tz:st.tz,days:st.days};localStorage.setItem("plan-wx-v2",JSON.stringify(all));}catch(e){}
+}
+function wxFetchKey(g,today){
+  var st=g.st,loc=g.loc,dates=g.dates,base="latitude="+loc.lat.toFixed(4)+"&longitude="+loc.lon.toFixed(4)+"&timezone=auto";
+  var inFc=dates.filter(function(dt){return dt>=addDaysStr(today,-7)&&dt<=addDaysStr(today,15);});
+  var rest=dates.filter(function(dt){return inFc.indexOf(dt)<0;});
+  var p=Promise.resolve();
+  if(inFc.length&&!st.fc){
+    st.fc=true;
+    p=p.then(function(){
+      return wxGetVars("https://api.open-meteo.com/v1/forecast?"+base+"&past_days=7&forecast_days=16&daily=",FC_FULL,FC_BASIC).then(function(j){
+        if(j.timezone)st.tz=j.timezone;
+        var dly=j.daily||{},tm=dly.time||[];
+        tm.forEach(function(dt,i){st.days[dt]=wxRec(dly,i,"forecast");});
+        inFc.forEach(function(dt){st.tried[dt]=true;});
+        st.err="";wxCacheSave(loc.key,st);refreshDayInfo();
+      }).catch(function(e){st.err="Weather forecast unavailable for "+loc.label+" ("+(e&&e.message||e)+").";inFc.forEach(function(dt){st.tried[dt]=true;});});
+    });
+  }
+  rest.forEach(function(dt){
+    p=p.then(function(){
+      var past=dt<addDaysStr(today,-7),q=past?dt:lastYearStr(dt);
+      return wxGetVars("https://archive-api.open-meteo.com/v1/archive?"+base+"&start_date="+q+"&end_date="+q+"&daily=",AR_FULL,AR_BASIC).then(function(j){
+        if(j.timezone)st.tz=j.timezone;
+        var dly=j.daily||{};
+        if(dly.time&&dly.time.length)st.days[dt]=wxRec(dly,0,past?"actual":"lastyear");
+        st.tried[dt]=true;st.err="";wxCacheSave(loc.key,st);refreshDayInfo();
+      }).catch(function(e){st.tried[dt]=true;st.err="Weather history unavailable for "+loc.label+" ("+(e&&e.message||e)+").";});
+    });
+  });
+  return p;
+}
+function ensureWeather(){
+  if(VIEWID||!MAPS)return;
+  WX.dl=resolveDayLocs();
+  var byKey={},today=localDateStr(new Date());
+  S.days.forEach(function(d){
+    var l=WX.dl[d.id];if(!l)return;
+    var st=WX.L[l.key]||(WX.L[l.key]={tz:"",days:{},tried:{},fc:false,loaded:false,err:""});
+    if(!st.loaded){st.loaded=true;wxCacheLoad(l.key,st);}
+    if(!st.days[d.date]&&!st.tried[d.date]){var g=byKey[l.key]||(byKey[l.key]={st:st,loc:l,dates:[]});g.dates.push(d.date);}
+  });
+  refreshDayInfo();
+  if(WX.busy)return;
+  var keys=Object.keys(byKey);if(!keys.length)return;
+  WX.busy=true;
+  var p=Promise.resolve();
+  keys.forEach(function(k){p=p.then(function(){return wxFetchKey(byKey[k],today);});});
+  p.then(function(){WX.busy=false;refreshDayInfo();setTimeout(ensureWeather,300);});
+}
+var tCands=[],tBusy=false;
+var KPRI=["google-pin","query-lat,lon","position-lon,lat","amap-p-lat,lon","lng,lat-params","lat,lng-params","google-center","json-lat,lng","json-lng,lat"];
+function toWgs(lat,lon){if(inChina(lat,lon)){var w=gcj2wgs(lat,lon);return {lat:w[1],lon:w[0],conv:true};}return {lat:lat,lon:lon,conv:false};}
+function tHeaders(){var h={"Content-Type":"application/json"};if(CFG.key){h["apikey"]=CFG.key;if(/^eyJ/.test(CFG.key))h["Authorization"]="Bearer "+CFG.key;}return h;}
+function tMsg(html){$("tout").innerHTML=html;}
+function tRun(){
+  var v=extractSrc($("tlink").value.trim());
+  if(!v){tMsg('<p class="hint">Paste a link first.</p>');return;}
+  if(!/^https?:\/\//i.test(v))v="https://"+v;
+  var pl0=parseLink(v);
+  if(pl0&&pl0.kind==="ok"){tShow(v,{ok:true,status:200,j:{finalUrl:v,chain:[],candidates:[],direct:true},txt:""});return;}
+  if(/YOUR[-_]/.test(CFG.url||"")||!CFG.url){tMsg('<p class="hint">Add your Supabase details to config.js first.</p>');return;}
+  if(tBusy)return;
+  tBusy=true;$("tgo").disabled=true;tMsg('<p class="hint">Resolving\u2026 this can take up to 20 seconds.</p>');
+  var ctl=new AbortController(),t=setTimeout(function(){ctl.abort();},20000);
+  fetch(CFG.url+"/functions/v1/resolve-link",{method:"POST",headers:tHeaders(),body:JSON.stringify({url:v}),signal:ctl.signal})
+    .then(function(r){return r.text().then(function(txt){clearTimeout(t);var j=null;try{j=JSON.parse(txt);}catch(e){}return {ok:r.ok,status:r.status,j:j,txt:txt};});})
+    .then(function(x){tShow(v,x);})
+    .catch(function(e){
+      var m=(e&&e.name==="AbortError")?"The function did not answer within 20 seconds.":"Could not reach the function. Check that it is deployed with the name resolve-link, and that your Supabase URL in config.js is right.";
+      tMsg('<p class="hint"><strong>'+esc(m)+'</strong></p>');
+    })
+    .then(function(){tBusy=false;$("tgo").disabled=false;});
+}
+function tShow(orig,x){
+  var j=x.j;
+  if(x.status===404&&!(j&&j.chain)){tMsg('<p class="hint"><strong>Function not found (404).</strong> Deploy a function named resolve-link in Supabase.</p>');return;}
+  if(x.status===401||x.status===403){tMsg('<p class="hint"><strong>The function rejected the request ('+x.status+').</strong> In the function settings, turn off JWT verification, then try again.</p>');return;}
+  if(!j){tMsg('<p class="hint"><strong>Unexpected answer ('+x.status+').</strong> '+esc(String(x.txt).slice(0,200))+'</p>');return;}
+  var h='';
+  if(j.chain&&j.chain.length)h+='<h3 class="dh">Redirect steps</h3><ol class="tchain">'+j.chain.map(function(c){return '<li><code>'+esc(c.url)+'</code> <span class="tag">'+(c.status?('HTTP '+c.status):'no answer')+(c.note?' \u00b7 '+esc(c.note):'')+'</span></li>';}).join("")+'</ol>';
+  if(j.direct)h+='<p class="hint">Read straight from the pasted text. No redirect lookup was needed.</p>';
+  if(j.warning)h+='<p class="hint"><em>'+esc(j.warning)+'</em></p>';
+  if(j.error){tMsg(h+'<p class="hint"><strong>'+esc(j.error)+'</strong></p>'+tDetails(j));return;}
+  var u=String(j.finalUrl||"");
+  h+='<h3 class="dh">Where it ended</h3><p><a class="loc-link" href="'+esc(/^https?:\/\//i.test(u)?u:"#")+'" target="_blank" rel="noopener noreferrer">'+esc(u)+'</a></p>';
+  if(j.ogTitle||j.title)h+='<p class="hint">Page title: '+esc(j.ogTitle||j.title)+'</p>';
+  tCands=[];
+  var pl=parseLink(u);
+  if(pl&&pl.kind==="ok")tCands.push({label:"Final address ("+pl.how+")",lat:pl.lat,lon:pl.lon,note:""});
+  (j.candidates||[]).slice().sort(function(a,b){var x1=KPRI.indexOf(a.kind),y1=KPRI.indexOf(b.kind);return (x1<0?99:x1)-(y1<0?99:y1);}).forEach(function(c){
+    var la=Number(c.lat),lo=Number(c.lon);if(!okLL(la,lo))return;
+    var w=toWgs(la,lo);
+    if(tCands.some(function(q){return Math.abs(q.lat-w.lat)<5e-5&&Math.abs(q.lon-w.lon)<5e-5;}))return;
+    tCands.push({label:c.kind,lat:w.lat,lon:w.lon,note:w.conv?" (converted from China map coordinates)":""});
+  });
+  if(!tCands.length){tMsg(h+'<p class="hint"><strong>No coordinates found.</strong> The link ended on a page that only holds a place ID or needs a login or JavaScript. Try the full address from your browser\'s address bar instead.</p>'+tDetails(j));return;}
+  h+='<h3 class="dh">Coordinates found (GPS, as they would be saved)</h3><div class="tcands">'+tCands.map(function(c,i){return '<label class="tcand"><input type="radio" name="tc" value="'+i+'"'+(i===0?' checked':'')+'> <span><b>'+c.lat.toFixed(6)+', '+c.lon.toFixed(6)+'</b> <span class="tag">'+esc(c.label)+esc(c.note)+'</span></span></label>';}).join("")+'</div>';
+  var un=S.locs.filter(function(l){return !hasCoords(l);});
+  if(un.length)h+='<div class="bar"><label for="tpick">Pin to</label><select id="tpick" class="dfsel">'+un.map(function(l){return '<option value="'+l.id+'">'+esc(l.name)+'</option>';}).join("")+'</select><button class="btn" id="tpin">Pin to this place</button></div>';
+  else h+='<p class="hint">To pin it, first add the place by name on the Locations page. Every place there already has a pin.</p>';
+  tMsg(h+'<p class="hint" id="tpinMsg"></p>'+tDetails(j));
+}
+function tDetails(j){var s="";try{s=JSON.stringify(j,null,2);}catch(e){}return '<details class="tdet"><summary>Technical details</summary><pre>'+esc(s.slice(0,5000))+'</pre></details>';}
+$("tgo").onclick=tRun;
+$("tlink").addEventListener("keydown",function(e){if(e.key==="Enter")tRun();});
+document.addEventListener("click",function(e){
+  if(!(e.target&&e.target.id==="tpin"))return;
+  var sel=document.querySelector('input[name="tc"]:checked'),c=sel&&tCands[+sel.value],id=$("tpick")&&$("tpick").value;
+  var l=S.locs.find(function(x){return x.id===id;});
+  if(!c||!l)return;
+  l.lat=c.lat;l.lon=c.lon;l.pin={how:"unshortened link ("+c.label+")"};l.link="";delete l.img;
+  save();render();
+  $("tpinMsg").textContent="Pinned \u201c"+l.name+"\u201d at "+c.lat.toFixed(5)+", "+c.lon.toFixed(5)+". Open the Map tab to see it.";
+  var opt=$("tpick").querySelector('option[value="'+id+'"]');if(opt)opt.remove();
+  if(!$("tpick").options.length){var b=$("tpin");b.disabled=true;}
+});
 function sortedDays(){return S.days.slice().sort(function(a,b){return a.date<b.date?-1:1;});}
 function daySlots(d){return S.slots.filter(function(s){return s.day===d.id;}).sort(function(a,b){return a.time<b.time?-1:1;});}
 function locAt(s){return S.locs.find(function(l){return l.slot===s.id;});}

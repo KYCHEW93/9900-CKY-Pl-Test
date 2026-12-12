@@ -33,6 +33,12 @@ function json(body: unknown, status = 200): Response {
 export type Candidate = { kind: string; lat: number; lon: number; raw: string };
 
 export function scan(text: string): Candidate[] {
+  text = text.replace(/&amp;/g, "&");
+  try {
+    text = text + " " + decodeURIComponent(text.replace(/%(?![0-9a-fA-F]{2})/g, "%25"));
+  } catch {
+    text = text + " " + text.replace(/%2C/gi, ",").replace(/%40/g, "@").replace(/%21/g, "!");
+  }
   const out: Candidate[] = [];
   const seen = new Set<string>();
   const add = (kind: string, a: string, b: string, lonFirst: boolean, raw: string) => {
@@ -51,6 +57,8 @@ export function scan(text: string): Candidate[] {
   for (const m of text.matchAll(new RegExp("[?&](?:q|ll|query|destination|center|sll|daddr)=" + num + "(?:,|%2C)" + num, "gi"))) add("query-lat,lon", m[1], m[2], false, m[0]);
   for (const m of text.matchAll(new RegExp("(?:position|lnglat|location)=" + num + "(?:,|%2C)" + num, "gi"))) add("position-lon,lat", m[1], m[2], true, m[0]);
   for (const m of text.matchAll(new RegExp("[?&]p=[^&,]*," + num + "," + num, "gi"))) add("amap-p-lat,lon", m[1], m[2], false, m[0]);
+  for (const m of text.matchAll(new RegExp("[?&](?:lng|lon|longitude)=" + num + "&(?:lat|latitude)=" + num, "gi"))) add("lng,lat-params", m[1], m[2], true, m[0]);
+  for (const m of text.matchAll(new RegExp("[?&](?:lat|latitude)=" + num + "&(?:lng|lon|longitude)=" + num, "gi"))) add("lat,lng-params", m[1], m[2], false, m[0]);
   for (const m of text.matchAll(new RegExp('"(?:lat|latitude)"\\s*:\\s*"?' + num + '"?\\s*,\\s*"(?:lng|lon|longitude)"\\s*:\\s*"?' + num + '"?', "gi"))) add("json-lat,lng", m[1], m[2], false, m[0]);
   for (const m of text.matchAll(new RegExp('"(?:lng|lon|longitude)"\\s*:\\s*"?' + num + '"?\\s*,\\s*"(?:lat|latitude)"\\s*:\\s*"?' + num + '"?', "gi"))) add("json-lng,lat", m[1], m[2], true, m[0]);
   return out;
@@ -114,6 +122,13 @@ export async function resolve(input: string, doFetch: typeof fetch = fetch) {
     return { status: 400, body: { error: "Only web links are allowed" } };
   }
   const chain: { url: string; status: number; note?: string }[] = [];
+  const found: Candidate[] = [];
+  const addFound = (u: string) => {
+    for (const c of scan(u)) {
+      if (!found.some((f) => f.kind === c.kind && Math.abs(f.lat - c.lat) < 1e-6 && Math.abs(f.lon - c.lon) < 1e-6)) found.push(c);
+    }
+  };
+  addFound(cur.href);
   for (let hop = 0; hop < 10; hop++) {
     if (!okHost(cur.hostname)) {
       return { status: 400, body: { error: "Link host is not allowed: " + cur.hostname, chain } };
@@ -133,6 +148,15 @@ export async function resolve(input: string, doFetch: typeof fetch = fetch) {
     } catch (e) {
       clearTimeout(timer);
       chain.push({ url: cur.href, status: 0, note: String(e) });
+      if (found.length) {
+        return {
+          status: 200,
+          body: {
+            finalUrl: cur.href, httpStatus: 0, chain, title: "", ogTitle: "", candidates: found,
+            warning: "Could not open the last page (" + cur.hostname + "), but its address contains coordinates.",
+          },
+        };
+      }
       return { status: 502, body: { error: "Could not reach " + cur.hostname, chain } };
     }
     clearTimeout(timer);
@@ -152,6 +176,11 @@ export async function resolve(input: string, doFetch: typeof fetch = fetch) {
             next = new URL(c);
           } catch { /* keep consent url */ }
         }
+      }
+      addFound(next.href);
+      if (/(^|\.)(amap|gaode)\.com$/.test(next.hostname) && scan(next.href).length) {
+        chain.push({ url: next.href, status: 0, note: "not opened: the address already contains coordinates" });
+        return { status: 200, body: { finalUrl: next.href, httpStatus: 0, chain, title: "", ogTitle: "", candidates: found } };
       }
       cur = next;
       continue;
@@ -175,7 +204,7 @@ export async function resolve(input: string, doFetch: typeof fetch = fetch) {
         chain,
         title: meta.title,
         ogTitle: meta.ogTitle,
-        candidates: scan(cur.href + " " + html),
+        candidates: [...found, ...scan(cur.href + " " + html).filter((c) => !found.some((f) => f.kind === c.kind && Math.abs(f.lat - c.lat) < 1e-6 && Math.abs(f.lon - c.lon) < 1e-6))],
       },
     };
   }
