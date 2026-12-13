@@ -1,0 +1,44 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Icon maker</title>
+<style>body{font-family:Arial,sans-serif;max-width:760px;margin:24px auto;padding:0 12px;color:#222}.row{display:flex;gap:16px;flex-wrap:wrap;margin:14px 0}
+.it{border:1px solid #ccc;border-radius:8px;padding:8px;text-align:center;font-size:13px}.it canvas{width:120px;height:120px;background:repeating-conic-gradient(#eee 0 25%,#fff 0 50%) 0 0/16px 16px}
+button,a.dl{background:#1f4e79;color:#fff;border:0;border-radius:4px;padding:8px 14px;cursor:pointer;text-decoration:none;display:inline-block;margin-top:6px;font-size:14px}.warn{color:#b3261e}</style></head><body>
+<h2>Icon maker for the Staff Schedule app</h2>
+<p><b>1.</b> Choose your <code>icon.png</code> (square, 1024 × 1024 recommended). Nothing is uploaded anywhere; it all happens in this browser page.</p>
+<input type="file" id="f" accept="image/*">
+<p><b>2.</b> Background colour used behind your artwork for the <i>maskable</i> (Android) and <i>iPhone</i> icons. It is picked from your image's corner; change it if it looks wrong.</p>
+<input type="color" id="bg" value="#1f4e79"> <span id="msg"></span>
+<p><b>3.</b> Check the previews, then download.</p>
+<div class="row" id="out"></div>
+<button id="all" disabled>Download all 4</button> <small>(if your browser asks, allow multiple downloads)</small>
+<script>
+const SPEC = [['icon-192.png', 192, 'any'], ['icon-512.png', 512, 'any'], ['icon-180.png', 180, 'apple'], ['icon-maskable-512.png', 512, 'maskable']]
+const NOTE = { any: 'browser tab / app icon', apple: 'iPhone home screen', maskable: 'Android round/square icon' }
+let img = null
+const $ = id => document.getElementById(id)
+function scaled(src, size) {             // halve step by step: much sharper than one big jump
+  let cur = src, cw = src.naturalWidth || src.width, ch = src.naturalHeight || src.height
+  while (cw / 2 > size) { const c = document.createElement('canvas'); c.width = cw = Math.round(cw / 2); c.height = ch = Math.round(ch / 2); const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(cur, 0, 0, cw, ch); cur = c }
+  const c = document.createElement('canvas'); c.width = c.height = size; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(cur, 0, 0, size, size); return c
+}
+function render(kind, size) {
+  const c = document.createElement('canvas'); c.width = c.height = size; const x = c.getContext('2d')
+  if (kind === 'any') x.drawImage(scaled(img, size), 0, 0)
+  else { x.fillStyle = $('bg').value; x.fillRect(0, 0, size, size)
+    const inner = Math.round(size * (kind === 'maskable' ? 0.8 : 1)); x.drawImage(scaled(img, inner), (size - inner) / 2, (size - inner) / 2) }   // maskable: keep artwork inside the 80% safe zone
+  return c
+}
+function draw() {
+  $('out').innerHTML = ''; const links = []
+  SPEC.forEach(([name, size, kind]) => { const c = render(kind, size), d = document.createElement('div'); d.className = 'it'
+    d.appendChild(c); d.insertAdjacentHTML('beforeend', `<div><b>${name}</b><br>${size}×${size} · ${NOTE[kind]}</div>`)
+    const a = document.createElement('a'); a.className = 'dl'; a.textContent = 'Download'; a.download = name; c.toBlob(b => { a.href = URL.createObjectURL(b) }, 'image/png'); d.appendChild(a); $('out').appendChild(d); links.push(a) })
+  $('all').disabled = false; $('all').onclick = () => links.forEach((a, i) => setTimeout(() => a.click(), i * 500))
+}
+$('bg').oninput = () => img && draw()
+$('f').onchange = e => { const file = e.target.files[0]; if (!file) return; const im = new Image()
+  im.onload = () => { img = im; const w = im.naturalWidth, h = im.naturalHeight
+    $('msg').innerHTML = w === h ? `<small>Image is ${w}×${h} ✓</small>` : `<span class="warn">Your image is ${w}×${h}, not square - it will be stretched. Please use a square image.</span>`
+    const t = document.createElement('canvas'); t.width = t.height = 8; const x = t.getContext('2d'); x.drawImage(im, 0, 0, 8, 8); const p = x.getImageData(0, 0, 1, 1).data   // corner colour
+    $('bg').value = p[3] > 200 ? '#' + [p[0], p[1], p[2]].map(v => v.toString(16).padStart(2, '0')).join('') : '#ffffff'; draw() }
+  im.onerror = () => { $('msg').innerHTML = '<span class="warn">Could not read that file.</span>' }; im.src = URL.createObjectURL(file) }
+</script></body></html>
