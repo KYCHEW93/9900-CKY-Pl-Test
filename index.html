@@ -72,7 +72,8 @@ body.itin header{background:transparent;-webkit-backdrop-filter:none;backdrop-fi
 .grow input.rem-in{min-width:0;width:100%;flex:none;font-size:.76rem;padding:3px 7px;border-radius:6px}.zone input.pick{min-width:0}.x.sd{font-size:.78rem;padding:2px 3px;opacity:.7;align-self:flex-start;margin-top:8px}.x.sd:hover{opacity:1}.stop .x{font-size:1.05rem;padding:0 4px}
 .chips{align-items:flex-start}.chip.hr{border-radius:14px;padding:6px 14px;display:inline-flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left}.cr{font-size:.72rem;font-weight:400;color:var(--muted);max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chip.sel .cr{color:inherit;opacity:.85}
 .dayinfo .based{flex-basis:100%;font-size:.76rem}
-.dayinfo{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:.8rem;color:var(--muted);margin:0 0 10px}#dayNote{margin:0 0 12px}.tchain{margin:0 0 12px;padding-left:20px}.tchain li{margin:4px 0;word-break:break-all}.tchain code{font-size:.82rem}.tcands{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}.tcand{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);cursor:pointer}.tdet{margin-top:12px}.tdet pre{white-space:pre-wrap;word-break:break-all;font-size:.75rem;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px;max-height:320px;overflow:auto}#tlink{flex:1}
+.dayinfo{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:.8rem;color:var(--muted);margin:0 0 10px}#dayNote{margin:0 0 12px}.tchain{margin:0 0 12px;padding-left:20px}.tchain li{margin:4px 0;word-break:break-all}.tchain code{font-size:.82rem}.tcands{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}.tcand{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);cursor:pointer}.tdet{margin-top:12px}.tdet pre{white-space:pre-wrap;word-break:break-all;font-size:.75rem;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px;max-height:320px;overflow:auto}
+.lkpanel{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--surface);margin:0 0 16px}.lkpanel .dh{margin:0 0 6px}.lkcard{margin-top:10px}.lkrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}.lkrow>label,.lkrow>.k{min-width:96px;font-weight:600}#lkname{flex:1;min-width:180px}#lkin{flex:1}.dcount{font-size:.8rem;color:var(--muted);margin:-2px 0 6px}
 .trip-title{font-size:1.5rem;margin:0 0 14px;letter-spacing:-.02em}.tl{display:flex;gap:12px;padding:8px 0;border-top:1px solid var(--line)}.tl time{width:82px;flex:none;font-weight:700;color:var(--accent)}.tl span{font-weight:600;word-break:break-word}.day h3{margin:0 0 8px}#tripSel{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px;max-width:100%}
 #measureOut{margin:0 0 10px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}#measureOut[hidden]{display:none}.mtotal{font-size:1.6rem;font-weight:700;color:var(--accent);line-height:1.2}.mlegs{margin:4px 0 10px;font-size:1.05rem;line-height:1.5}.mbtns{display:flex;gap:10px;flex-wrap:wrap}.mm{font:700 14px "Bricolage Grotesque",system-ui,sans-serif;color:#0b3f3c;background:#fff;border:2px solid #0b7a75;padding:2px 9px;white-space:nowrap}
 .toolswrap{display:flex;flex-direction:column;gap:12px}
@@ -88,7 +89,7 @@ body.itin header{background:transparent;-webkit-backdrop-filter:none;backdrop-fi
 <div class="wrap">
 <header>
 <h1>Plan</h1>
-<nav aria-label="Pages"><button id="t-itinerary" data-p="itinerary">Itinerary</button><button id="t-map" data-p="map">Map</button><button id="t-planner" data-p="planner">Planner</button><button id="t-locations" data-p="locations">Locations</button><button id="t-test" data-p="test">Test</button></nav>
+<nav aria-label="Pages"><button id="t-itinerary" data-p="itinerary">Itinerary</button><button id="t-map" data-p="map">Map</button><button id="t-planner" data-p="planner">Planner</button><button id="t-locations" data-p="locations">Locations</button></nav>
 </header>
 <div class="toolswrap">
 <div class="tools"><label for="tripSel">Trip</label><select id="tripSel" aria-label="Trip"></select><input type="text" id="tripNew" placeholder="New trip title" aria-label="New trip title"><button class="btn" id="addTrip">Add trip</button></div>
@@ -104,13 +105,6 @@ body.itin header{background:transparent;-webkit-backdrop-filter:none;backdrop-fi
 <div id="measureOut" hidden></div>
 <div id="mapbox"></div>
 <div id="mapInfo"></div>
-</section>
-
-<section class="page" id="pg-test" hidden>
-<h2 class="trip-title">Link test (temporary)</h2>
-<p class="hint">Paste a short Google Maps or Amap link, a full address, or Amap's embed code (the &lt;iframe …&gt; text). Short links are opened by your Supabase function; full addresses and embed code are read straight away. Nothing is saved until you press Pin.</p>
-<div class="bar"><input type="text" id="tlink" placeholder="Short link, full address, or embed code" aria-label="Link to test"><button class="btn" id="tgo">Resolve link</button></div>
-<div id="tout"></div>
 </section>
 
 <section class="page" id="pg-planner">
@@ -138,6 +132,12 @@ body.itin header{background:transparent;-webkit-backdrop-filter:none;backdrop-fi
 <button class="btn" id="addLoc">Add location</button>
 </div>
 <p class="hint" id="geoHint"></p>
+<div class="lkpanel">
+<h3 class="dh">Can't find a place in search? Add it from a map link</h3>
+<p class="hint">Paste a Google Maps or Amap link (short links work), a full address, or Amap's embed code. You can check the name and coordinates before anything is added.</p>
+<div class="bar"><input type="text" id="lkin" placeholder="Paste a map link here" aria-label="Map link"><button class="btn alt" id="lkgo">Check link</button></div>
+<div id="lkout"></div>
+</div>
 <div class="bar"><button class="btn alt" id="tplBtn">Download template</button><button class="btn alt" id="uplBtn">Add from template</button><input type="file" id="upl" accept=".csv,text/csv" hidden><span id="clrArea"></span><span class="tag" id="batchMsg" role="status"></span></div>
 <p class="hint">Fill in the Location, Remark and Link columns (Remark and Link are optional), save the file as CSV, then choose "Add from template". Names already in the list are skipped.</p>
 <p class="hint">Search can't find a place? Add it by name, then paste a full Google or Amap map address (or Amap's embed code), or coordinates such as 3.1579, 101.7116 (latitude, longitude), in its row. The place is pinned on the Map page. Short links can't be read.</p>
@@ -238,7 +238,7 @@ $("addDay").onclick=function(){
 function addLoc(){var v=$("newLoc").value.trim();if(!v)return;S.locs.push(picked&&picked.name===v?{id:uid(),name:v,slot:null,addr:picked.addr,lat:picked.lat,lon:picked.lon}:{id:uid(),name:v,slot:null});picked=null;hideGeo();$("newLoc").value="";save();render();focusNewRow(S.locs[S.locs.length-1].id);}
 $("addLoc").onclick=addLoc;
 $("newLoc").addEventListener("keydown",function(e){if(e.key==="Enter")addLoc();});
-function show(p){if(VIEWID)p="itinerary";if(p!=="locations"&&p!=="planner"&&p!=="map"&&p!=="test")p="itinerary";document.body.classList.toggle("itin",p==="itinerary");document.body.classList.toggle("mapv",p==="map");["itinerary","map","planner","locations","test"].forEach(function(n){$("pg-"+n).hidden=(n!==p);var b=$("t-"+n);if(n===p)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});if(p==="map")setTimeout(function(){renderMap();},0);}
+function show(p){if(VIEWID)p="itinerary";if(p!=="locations"&&p!=="planner"&&p!=="map")p="itinerary";document.body.classList.toggle("itin",p==="itinerary");document.body.classList.toggle("mapv",p==="map");["itinerary","map","planner","locations"].forEach(function(n){$("pg-"+n).hidden=(n!==p);var b=$("t-"+n);if(n===p)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});if(p==="map")setTimeout(function(){renderMap();},0);}
 document.querySelectorAll("nav button").forEach(function(b){b.onclick=function(){location.hash=b.dataset.p;window.scrollTo(0,0);};});
 window.addEventListener("hashchange",function(){show(location.hash.slice(1));});
 show(location.hash.slice(1));
@@ -275,7 +275,7 @@ function renderExtra(){
     if(dayFilter!=="all"&&d.id!==dayFilter)return;
     var rows=daySlots(d).map(function(s){return [s,locAt(s)];}).filter(function(r){return r[1];});
     if(!rows.length)return;any=true;
-    cards+='<article class="day"><h3>'+fmt(d.date)+'</h3>'+rows.map(function(r){return '<div class="tl"><time>'+t12(r[0].time)+'</time><span>'+nameHtml(r[1])+(r[1].remark?'<small class="rem">'+esc(r[1].remark)+'</small>':'')+navLinks(r[1])+'</span></div>';}).join("")+'</article>';
+    cards+='<article class="day"><h3>'+fmt(d.date)+'</h3><div class="dcount">'+rows.length+' place'+(rows.length===1?'':'s')+'</div><div class="dayinfo" data-dayinfo="'+d.id+'">'+dayInfoHtml(d)+'</div>'+rows.map(function(r){return '<div class="tl"><time>'+t12(r[0].time)+'</time><span>'+nameHtml(r[1])+(r[1].remark?'<small class="rem">'+esc(r[1].remark)+'</small>':'')+navLinks(r[1])+'</span></div>';}).join("")+'</article>';
   });
   h+=any?'<div class="days">'+cards+'</div>':'<p class="empty">Nothing planned yet. Add locations, then place them in time slots in the Planner.</p>';
   $("view").innerHTML=h;
@@ -1182,10 +1182,12 @@ function wxRec(dly,i,kind){
   return {code:g("weather_code"),max:g("temperature_2m_max"),min:g("temperature_2m_min"),mean:g("temperature_2m_mean"),rh:g("relative_humidity_2m_mean"),pop:g("precipitation_probability_max"),prec:g("precipitation_sum"),kind:kind,ts:Date.now()};
 }
 function wxCacheLoad(key,st){
+  if(VIEWID)return;
   try{var c=JSON.parse(localStorage.getItem("plan-wx-v2")||"{}")[key];if(!c)return;
     st.tz=c.tz||"";Object.keys(c.days||{}).forEach(function(dt){var e=c.days[dt],age=Date.now()-(e.ts||0),ttl=e.kind==="forecast"?3*3600e3:7*864e5;if(age<ttl)st.days[dt]=e;});}catch(e){}
 }
 function wxCacheSave(key,st){
+  if(VIEWID)return;
   try{var all=JSON.parse(localStorage.getItem("plan-wx-v2")||"{}");all[key]={tz:st.tz,days:st.days};localStorage.setItem("plan-wx-v2",JSON.stringify(all));}catch(e){}
 }
 function wxFetchKey(g,today){
@@ -1219,7 +1221,7 @@ function wxFetchKey(g,today){
   return p;
 }
 function ensureWeather(){
-  if(VIEWID||!MAPS)return;
+  if(!MAPS)return;
   WX.dl=resolveDayLocs();
   var byKey={},today=localDateStr(new Date());
   S.days.forEach(function(d){
@@ -1236,72 +1238,124 @@ function ensureWeather(){
   keys.forEach(function(k){p=p.then(function(){return wxFetchKey(byKey[k],today);});});
   p.then(function(){WX.busy=false;refreshDayInfo();setTimeout(ensureWeather,300);});
 }
-var tCands=[],tBusy=false;
+var lkC=[],lkBusy=false,lkAddr="",lkName="";
 var KPRI=["google-pin","query-lat,lon","position-lon,lat","amap-p-lat,lon","lng,lat-params","lat,lng-params","google-center","json-lat,lng","json-lng,lat"];
 function toWgs(lat,lon){if(inChina(lat,lon)){var w=gcj2wgs(lat,lon);return {lat:w[1],lon:w[0],conv:true};}return {lat:lat,lon:lon,conv:false};}
 function tHeaders(){var h={"Content-Type":"application/json"};if(CFG.key){h["apikey"]=CFG.key;if(/^eyJ/.test(CFG.key))h["Authorization"]="Bearer "+CFG.key;}return h;}
-function tMsg(html){$("tout").innerHTML=html;}
-function tRun(){
-  var v=extractSrc($("tlink").value.trim());
-  if(!v){tMsg('<p class="hint">Paste a link first.</p>');return;}
+function tidyName(raw){
+  raw=String(raw||"").replace(/\s+/g," ").trim();
+  if(!raw)return {name:"",addr:""};
+  var segs=raw.split(/\s+\|\s+/),addr="";
+  if(segs.length>1){var last=segs[segs.length-1].split(",").map(function(x){return x.trim();}).filter(Boolean);addr=last.slice(1).join(", ");}
+  var parts=segs[0].split(",").map(function(x){return x.trim();}).filter(Boolean);
+  var name=parts[0]||segs[0];
+  if(segs.length===1&&parts.length>1)addr=parts.slice(1).join(", ");
+  return {name:name,addr:addr};
+}
+function linkMeta(u){
+  var o={name:"",addr:""},x;
+  try{x=new URL(u);}catch(e){return o;}
+  var h=x.hostname.toLowerCase();
+  if(/(^|\.)google\./.test(h)){
+    var m=x.pathname.match(/\/maps\/place\/([^\/@]+)/);
+    if(m)o.name=safeDec(m[1].replace(/\+/g," ")).trim();
+    if(!o.name){var q=x.searchParams.get("q")||x.searchParams.get("query");if(q&&!/^\s*[-+]?\d+(?:\.\d+)?\s*,/.test(q))o.name=q.trim();}
+  }else{
+    var n=x.searchParams.get("name");if(n)o.name=n.trim();
+    var ad=x.searchParams.get("address");if(ad)o.addr=ad.trim();
+    var pv=x.searchParams.get("p");
+    if(pv){var pp=pv.split(",");if(pp.length>=4&&!o.name)o.name=pp[3].trim();if(pp.length>=5&&!o.addr)o.addr=pp[4].trim();}
+  }
+  return o;
+}
+function cleanTitle(t){return String(t||"").replace(/\s*[-\u2013\u2014|]\s*Google( Maps| \u5730\u56fe)?\s*$/i,"").trim();}
+function lkMsg(html){$("lkout").innerHTML=html;}
+function lkDetails(j){var s="";try{s=JSON.stringify(j,null,2);}catch(e){}return '<details class="tdet"><summary>Technical details</summary><pre>'+esc(s.slice(0,5000))+'</pre></details>';}
+function lkRun(){
+  var v=extractSrc($("lkin").value.trim());
+  if(!v){lkMsg('<p class="hint">Paste a link first.</p>');return;}
   if(!/^https?:\/\//i.test(v))v="https://"+v;
   var pl0=parseLink(v);
-  if(pl0&&pl0.kind==="ok"){tShow(v,{ok:true,status:200,j:{finalUrl:v,chain:[],candidates:[],direct:true},txt:""});return;}
-  if(/YOUR[-_]/.test(CFG.url||"")||!CFG.url){tMsg('<p class="hint">Add your Supabase details to config.js first.</p>');return;}
-  if(tBusy)return;
-  tBusy=true;$("tgo").disabled=true;tMsg('<p class="hint">Resolving\u2026 this can take up to 20 seconds.</p>');
+  if(pl0&&pl0.kind==="ok"){lkShow({finalUrl:v,chain:[],candidates:[],direct:true});return;}
+  if(!CFG.url||/YOUR[-_]/.test(CFG.url)){lkMsg('<p class="hint">Add your Supabase details to config.js first.</p>');return;}
+  if(lkBusy)return;
+  lkBusy=true;$("lkgo").disabled=true;lkMsg('<p class="hint">Opening the link\u2026 this can take up to 20 seconds.</p>');
   var ctl=new AbortController(),t=setTimeout(function(){ctl.abort();},20000);
   fetch(CFG.url+"/functions/v1/resolve-link",{method:"POST",headers:tHeaders(),body:JSON.stringify({url:v}),signal:ctl.signal})
-    .then(function(r){return r.text().then(function(txt){clearTimeout(t);var j=null;try{j=JSON.parse(txt);}catch(e){}return {ok:r.ok,status:r.status,j:j,txt:txt};});})
-    .then(function(x){tShow(v,x);})
-    .catch(function(e){
-      var m=(e&&e.name==="AbortError")?"The function did not answer within 20 seconds.":"Could not reach the function. Check that it is deployed with the name resolve-link, and that your Supabase URL in config.js is right.";
-      tMsg('<p class="hint"><strong>'+esc(m)+'</strong></p>');
+    .then(function(r){return r.text().then(function(txt){clearTimeout(t);var j=null;try{j=JSON.parse(txt);}catch(e){}return {status:r.status,j:j,txt:txt};});})
+    .then(function(x){
+      var j=x.j;
+      if(x.status===404&&!(j&&j.chain)){lkMsg('<p class="hint"><strong>The link helper is not set up (404).</strong> Deploy the resolve-link function in Supabase, or paste a full address or Amap embed code instead.</p>');return;}
+      if(x.status===401||x.status===403){lkMsg('<p class="hint"><strong>The link helper rejected the request ('+x.status+').</strong> Turn off JWT verification in the function settings.</p>');return;}
+      if(!j){lkMsg('<p class="hint"><strong>Unexpected answer ('+x.status+').</strong></p>');return;}
+      if(j.error){lkMsg('<p class="hint"><strong>'+esc(j.error)+'</strong></p>'+lkDetails(j));return;}
+      lkShow(j);
     })
-    .then(function(){tBusy=false;$("tgo").disabled=false;});
+    .catch(function(e){lkMsg('<p class="hint"><strong>'+esc((e&&e.name==="AbortError")?"The link helper did not answer within 20 seconds.":"Could not reach the link helper. Check the function is deployed as resolve-link and your Supabase URL is right.")+'</strong></p>');})
+    .then(function(){lkBusy=false;$("lkgo").disabled=false;});
 }
-function tShow(orig,x){
-  var j=x.j;
-  if(x.status===404&&!(j&&j.chain)){tMsg('<p class="hint"><strong>Function not found (404).</strong> Deploy a function named resolve-link in Supabase.</p>');return;}
-  if(x.status===401||x.status===403){tMsg('<p class="hint"><strong>The function rejected the request ('+x.status+').</strong> In the function settings, turn off JWT verification, then try again.</p>');return;}
-  if(!j){tMsg('<p class="hint"><strong>Unexpected answer ('+x.status+').</strong> '+esc(String(x.txt).slice(0,200))+'</p>');return;}
-  var h='';
-  if(j.chain&&j.chain.length)h+='<h3 class="dh">Redirect steps</h3><ol class="tchain">'+j.chain.map(function(c){return '<li><code>'+esc(c.url)+'</code> <span class="tag">'+(c.status?('HTTP '+c.status):'no answer')+(c.note?' \u00b7 '+esc(c.note):'')+'</span></li>';}).join("")+'</ol>';
-  if(j.direct)h+='<p class="hint">Read straight from the pasted text. No redirect lookup was needed.</p>';
-  if(j.warning)h+='<p class="hint"><em>'+esc(j.warning)+'</em></p>';
-  if(j.error){tMsg(h+'<p class="hint"><strong>'+esc(j.error)+'</strong></p>'+tDetails(j));return;}
-  var u=String(j.finalUrl||"");
-  h+='<h3 class="dh">Where it ended</h3><p><a class="loc-link" href="'+esc(/^https?:\/\//i.test(u)?u:"#")+'" target="_blank" rel="noopener noreferrer">'+esc(u)+'</a></p>';
-  if(j.ogTitle||j.title)h+='<p class="hint">Page title: '+esc(j.ogTitle||j.title)+'</p>';
-  tCands=[];
+function lkShow(j){
+  var u=String(j.finalUrl||""),meta=linkMeta(u),t=tidyName(meta.name||cleanTitle(j.ogTitle||j.title||""));
+  lkName=t.name;lkAddr=meta.addr||t.addr;
+  var host="";try{host=new URL(u).hostname.toLowerCase();}catch(e){}
+  var isG=/(^|\.)google\./.test(host),fu=safeDec(u);
+  lkC=[];
   var pl=parseLink(u);
-  if(pl&&pl.kind==="ok")tCands.push({label:"Final address ("+pl.how+")",lat:pl.lat,lon:pl.lon,note:""});
+  if(pl&&pl.kind==="ok")lkC.push({label:pl.how,lat:pl.lat,lon:pl.lon,from:"link"});
   (j.candidates||[]).slice().sort(function(a,b){var x1=KPRI.indexOf(a.kind),y1=KPRI.indexOf(b.kind);return (x1<0?99:x1)-(y1<0?99:y1);}).forEach(function(c){
     var la=Number(c.lat),lo=Number(c.lon);if(!okLL(la,lo))return;
+    if(isG&&fu.indexOf(String(la))<0&&fu.indexOf(la.toFixed(4))<0)return;
     var w=toWgs(la,lo);
-    if(tCands.some(function(q){return Math.abs(q.lat-w.lat)<5e-5&&Math.abs(q.lon-w.lon)<5e-5;}))return;
-    tCands.push({label:c.kind,lat:w.lat,lon:w.lon,note:w.conv?" (converted from China map coordinates)":""});
+    if(lkC.some(function(q){return Math.abs(q.lat-w.lat)<5e-5&&Math.abs(q.lon-w.lon)<5e-5;}))return;
+    lkC.push({label:c.kind+(w.conv?", converted from China map coordinates":""),lat:w.lat,lon:w.lon,from:"link"});
   });
-  if(!tCands.length){tMsg(h+'<p class="hint"><strong>No coordinates found.</strong> The link ended on a page that only holds a place ID or needs a login or JavaScript. Try the full address from your browser\'s address bar instead.</p>'+tDetails(j));return;}
-  h+='<h3 class="dh">Coordinates found (GPS, as they would be saved)</h3><div class="tcands">'+tCands.map(function(c,i){return '<label class="tcand"><input type="radio" name="tc" value="'+i+'"'+(i===0?' checked':'')+'> <span><b>'+c.lat.toFixed(6)+', '+c.lon.toFixed(6)+'</b> <span class="tag">'+esc(c.label)+esc(c.note)+'</span></span></label>';}).join("")+'</div>';
-  var un=S.locs.filter(function(l){return !hasCoords(l);});
-  if(un.length)h+='<div class="bar"><label for="tpick">Pin to</label><select id="tpick" class="dfsel">'+un.map(function(l){return '<option value="'+l.id+'">'+esc(l.name)+'</option>';}).join("")+'</select><button class="btn" id="tpin">Pin to this place</button></div>';
-  else h+='<p class="hint">To pin it, first add the place by name on the Locations page. Every place there already has a pin.</p>';
-  tMsg(h+'<p class="hint" id="tpinMsg"></p>'+tDetails(j));
+  lkRender(j.warning?'<p class="hint"><em>'+esc(j.warning)+'</em></p>':'');
+  if(!lkC.length&&lkName)lkFind(true);
 }
-function tDetails(j){var s="";try{s=JSON.stringify(j,null,2);}catch(e){}return '<details class="tdet"><summary>Technical details</summary><pre>'+esc(s.slice(0,5000))+'</pre></details>';}
-$("tgo").onclick=tRun;
-$("tlink").addEventListener("keydown",function(e){if(e.key==="Enter")tRun();});
+function lkRender(extra,status){
+  var h='<div class="lkcard"><div class="lkrow"><label for="lkname">Name</label><input type="text" id="lkname" value="'+esc(lkName)+'" placeholder="Type a name"></div>';
+  if(lkAddr)h+='<div class="lkrow"><span class="k">Address</span><span>'+esc(lkAddr)+'</span></div>';
+  if(lkC.length){
+    h+='<div class="lkrow"><span class="k">Coordinates</span><div class="tcands">'+lkC.map(function(c,i){return '<label class="tcand"><input type="radio" name="lkc" value="'+i+'"'+(i===0?' checked':'')+'> <span><b>'+c.lat.toFixed(6)+', '+c.lon.toFixed(6)+'</b> <span class="tag">'+esc(c.label)+'</span></span></label>';}).join("")+'</div></div>';
+    var c0=lkC[0],g=linkOf({lat:c0.lat,lon:c0.lon});
+    h+='<div class="lkrow"><span class="k">Check the spot</span><span><a class="loc-link" href="'+esc(g)+'" target="_blank" rel="noopener noreferrer">Open in '+(inChina(c0.lat,c0.lon)?'Amap':'Google Maps')+'</a> \u00b7 <a class="loc-link" href="https://www.openstreetmap.org/?mlat='+c0.lat+'&amp;mlon='+c0.lon+'#map=17/'+c0.lat+'/'+c0.lon+'" target="_blank" rel="noopener noreferrer">OpenStreetMap</a></span></div>';
+  }else h+='<p class="hint"><strong>No coordinates found in the link itself.</strong> Google often leaves them out of short links.</p>';
+  h+=(extra||'')+'<div class="bar"><button class="btn" id="lkadd"'+(lkC.length?'':' disabled')+'>Add as new location</button><button class="btn alt" id="lkfind">Search coordinates by name</button><button class="btn alt" id="lkclear">Clear</button></div><p class="hint" id="lkmsg">'+esc(status||(lkC.length?'Nothing is added until you press the button. If the coordinates look wrong, search by name instead.':'Type or fix the name, then search by name.'))+'</p></div>';
+  lkMsg(h);
+  if(!lkName&&$("lkname"))$("lkname").focus();
+}
+function lkFind(auto){
+  var nm=($("lkname")?$("lkname").value.trim():lkName);
+  if(!nm){if($("lkmsg"))$("lkmsg").textContent="Type a name first.";return;}
+  lkName=nm;
+  if($("lkmsg"))$("lkmsg").textContent="Searching by name\u2026 this can take a few seconds.";
+  var hint=lkAddr?lkAddr.split(",").map(function(x){return x.trim();}).filter(Boolean).slice(-2).join(" "):"";
+  var jobs=[],safe=function(p){return p.then(function(x){return x||[];}).catch(function(){return [];});};
+  jobs.push(safe(photonSearch(nm)));
+  if(hint)jobs.push(safe(photonSearch(nm+" "+hint)));
+  jobs.push(safe(nominatimSearch(hint?nm+" "+hint:nm).then(function(r){if(r&&r.length||!hint)return r;return new Promise(function(res){setTimeout(res,1100);}).then(function(){return nominatimSearch(nm);});})));
+  if(AMAP.webKey)jobs.push(safe(amapSearch(nm)));
+  Promise.all(jobs).then(function(lists){
+    var items=mergeItems(lists);
+    lkC=lkC.filter(function(c){return c.from==="link";}).concat(items.map(function(it){return {label:"search result via "+it.src+(it.addr?" \u00b7 "+it.addr:""),lat:it.lat,lon:it.lon,from:"search"};}));
+    lkRender("",items.length?"Pick the result that matches your place. Nothing is added until you press the button.":"No match found by that name. Try a shorter name, or paste a link that contains coordinates.");
+  });
+}
+$("lkgo").onclick=lkRun;
+$("lkin").addEventListener("keydown",function(e){if(e.key==="Enter")lkRun();});
 document.addEventListener("click",function(e){
-  if(!(e.target&&e.target.id==="tpin"))return;
-  var sel=document.querySelector('input[name="tc"]:checked'),c=sel&&tCands[+sel.value],id=$("tpick")&&$("tpick").value;
-  var l=S.locs.find(function(x){return x.id===id;});
-  if(!c||!l)return;
-  l.lat=c.lat;l.lon=c.lon;l.pin={how:"unshortened link ("+c.label+")"};l.link="";delete l.img;
-  save();render();
-  $("tpinMsg").textContent="Pinned \u201c"+l.name+"\u201d at "+c.lat.toFixed(5)+", "+c.lon.toFixed(5)+". Open the Map tab to see it.";
-  var opt=$("tpick").querySelector('option[value="'+id+'"]');if(opt)opt.remove();
-  if(!$("tpick").options.length){var b=$("tpin");b.disabled=true;}
+  var id=e.target&&e.target.id;
+  if(id==="lkclear"){$("lkin").value="";lkMsg("");return;}
+  if(id==="lkfind"){lkFind(false);return;}
+  if(id!=="lkadd")return;
+  var nm=$("lkname").value.trim(),sel=document.querySelector('input[name="lkc"]:checked'),c=sel&&lkC[+sel.value];
+  if(!nm){$("lkmsg").textContent="Type a name first.";$("lkname").focus();return;}
+  if(!c)return;
+  var l={id:uid(),name:nm,slot:null,lat:c.lat,lon:c.lon,pin:{how:c.from==="search"?"found by name":"map link"}};
+  if(lkAddr)l.addr=lkAddr;
+  S.locs.push(l);save();render();
+  $("lkin").value="";lkMsg('<p class="hint"><strong>Added \u201c'+esc(nm)+'\u201d</strong> with map data. Paste another link to add more.</p>');
+  focusNewRow(l.id);
 });
 function sortedDays(){return S.days.slice().sort(function(a,b){return a.date<b.date?-1:1;});}
 function daySlots(d){return S.slots.filter(function(s){return s.day===d.id;}).sort(function(a,b){return a.time<b.time?-1:1;});}

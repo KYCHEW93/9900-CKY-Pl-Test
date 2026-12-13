@@ -204,7 +204,11 @@ export async function resolve(input: string, doFetch: typeof fetch = fetch) {
         chain,
         title: meta.title,
         ogTitle: meta.ogTitle,
-        candidates: [...found, ...scan(cur.href + " " + html).filter((c) => !found.some((f) => f.kind === c.kind && Math.abs(f.lat - c.lat) < 1e-6 && Math.abs(f.lon - c.lon) < 1e-6))],
+        // Google pages put a default map position (based on where the request comes from) into
+        // their HTML, so only the addresses in the redirect chain are trusted for Google.
+        candidates: /(^|\.)google\.[a-z.]+$/.test(cur.hostname)
+          ? found
+          : [...found, ...scan(cur.href + " " + html).filter((c) => !found.some((f) => f.kind === c.kind && Math.abs(f.lat - c.lat) < 1e-6 && Math.abs(f.lon - c.lon) < 1e-6))],
       },
     };
   }
