@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Plan</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b7a75">
 <script>window.addEventListener("error",function(e){var n=document.getElementById("status");if(n){var f=String(e.filename||"").split("/").pop()||"page";n.textContent="Problem in "+f+" (line "+e.lineno+"): "+e.message+". Check for curly quotes or a missing quote.";}});</script>
 <script src="config.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;700&display=swap" rel="stylesheet">
@@ -74,6 +79,7 @@ body.itin header{background:transparent;-webkit-backdrop-filter:none;backdrop-fi
 .dayinfo .based{flex-basis:100%;font-size:.76rem}
 .dayinfo{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:.8rem;color:var(--muted);margin:0 0 10px}#dayNote{margin:0 0 12px}.tchain{margin:0 0 12px;padding-left:20px}.tchain li{margin:4px 0;word-break:break-all}.tchain code{font-size:.82rem}.tcands{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}.tcand{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);cursor:pointer}.tdet{margin-top:12px}.tdet pre{white-space:pre-wrap;word-break:break-all;font-size:.75rem;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px;max-height:320px;overflow:auto}
 .lkpanel{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--surface);margin:0 0 16px}.lkpanel .dh{margin:0 0 6px}.lkcard{margin-top:10px}.lkrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}.lkrow>label,.lkrow>.k{min-width:96px;font-weight:600}#lkname{flex:1;min-width:180px}#lkin{flex:1}.dcount{font-size:.8rem;color:var(--muted);margin:-2px 0 6px}
+h1{display:flex;align-items:center;gap:10px}.logo{width:34px;height:34px;flex:none;border-radius:9px}@media (max-width:380px){.logo{width:28px;height:28px}}
 .trip-title{font-size:1.5rem;margin:0 0 14px;letter-spacing:-.02em}.tl{display:flex;gap:12px;padding:8px 0;border-top:1px solid var(--line)}.tl time{width:82px;flex:none;font-weight:700;color:var(--accent)}.tl span{font-weight:600;word-break:break-word}.day h3{margin:0 0 8px}#tripSel{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px;max-width:100%}
 #measureOut{margin:0 0 10px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}#measureOut[hidden]{display:none}.mtotal{font-size:1.6rem;font-weight:700;color:var(--accent);line-height:1.2}.mlegs{margin:4px 0 10px;font-size:1.05rem;line-height:1.5}.mbtns{display:flex;gap:10px;flex-wrap:wrap}.mm{font:700 14px "Bricolage Grotesque",system-ui,sans-serif;color:#0b3f3c;background:#fff;border:2px solid #0b7a75;padding:2px 9px;white-space:nowrap}
 .toolswrap{display:flex;flex-direction:column;gap:12px}
@@ -88,7 +94,7 @@ body.itin header{background:transparent;-webkit-backdrop-filter:none;backdrop-fi
 <a id="bgCredit" class="bgcredit" target="_blank" rel="noopener noreferrer" hidden>Photo via Wikimedia Commons</a>
 <div class="wrap">
 <header>
-<h1>Plan</h1>
+<h1><img src="icon.svg" class="logo" alt="" aria-hidden="true"><span>Plan</span></h1>
 <nav aria-label="Pages"><button id="t-itinerary" data-p="itinerary">Itinerary</button><button id="t-map" data-p="map">Map</button><button id="t-planner" data-p="planner">Planner</button><button id="t-locations" data-p="locations">Locations</button></nav>
 </header>
 <div class="toolswrap">
@@ -771,7 +777,7 @@ function amapSearch(q){
   });
 }
 var photonDown=false;
-function photonSearch(q){
+function photonDirect(q){
   var ctl=new AbortController(),t=setTimeout(function(){ctl.abort();},6000);
   return fetch("https://photon.komoot.io/api/?limit=6&q="+encodeURIComponent(q),{signal:ctl.signal}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}).then(function(j){
     clearTimeout(t);photonDown=false;
@@ -786,11 +792,29 @@ function photonSearch(q){
     return out;
   },function(e){clearTimeout(t);throw (e&&e.name==="AbortError")?new Error("timeout"):e;});
 }
+var proxyOK=null;
+function proxySearch(source,q){
+  if(proxyOK===false||!CFG.url||/YOUR[-_]/.test(CFG.url))return Promise.reject(new Error("noproxy"));
+  var ctl=new AbortController(),t=setTimeout(function(){ctl.abort();},9000);
+  return fetch(CFG.url+"/functions/v1/resolve-link",{method:"POST",headers:tHeaders(),body:JSON.stringify({mode:"search",source:source,q:q}),signal:ctl.signal}).then(function(r){
+    return r.text().then(function(txt){
+      clearTimeout(t);var j=null;try{j=JSON.parse(txt);}catch(e){}
+      if(r.ok&&j&&Array.isArray(j.items)){
+        proxyOK=true;
+        return j.items.filter(function(it){return it&&okLL(Number(it.lat),Number(it.lon))&&it.name;}).map(function(it){return {name:String(it.name),addr:String(it.addr||""),lat:Number(it.lat),lon:Number(it.lon),src:"OpenStreetMap"};});
+      }
+      if(r.status===404||r.status===401||r.status===403||(r.status===400&&j&&/url field/i.test(String(j.error||""))))proxyOK=false;
+      throw new Error("proxy "+r.status);
+    });
+  },function(e){clearTimeout(t);throw e;});
+}
+function photonSearch(q){return proxySearch("photon",q).catch(function(){return photonDirect(q);}).then(function(x){photonDown=false;return x;});}
+function nominatimSearch(q){return proxySearch("nominatim",q).catch(function(){return nominatimDirect(q);});}
 function photonLive(q){
   if(photonDown)return Promise.reject(new Error("skipped"));
   return photonSearch(q).catch(function(e){photonDown=true;throw e;});
 }
-function nominatimSearch(q){
+function nominatimDirect(q){
   var ctl=new AbortController(),t=setTimeout(function(){ctl.abort();},8000);
   return fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&accept-language=en&q="+encodeURIComponent(q),{signal:ctl.signal}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}).then(function(j){
     clearTimeout(t);

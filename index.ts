@@ -215,12 +215,67 @@ export async function resolve(input: string, doFetch: typeof fetch = fetch) {
   return { status: 508, body: { error: "Too many redirects", chain } };
 }
 
+
+// ---- Place search through OpenStreetMap-based services (so the browser does not call them directly)
+export type Place = { name: string; addr: string; lat: number; lon: number; src: string };
+// Nominatim's rules ask for an identifying User-Agent. Put your own email address here.
+const UA = "PlanItineraryApp/1.0 (personal trip planner; contact: replace-with-your-email@example.com)";
+
+export async function searchPlaces(source: string, q: string, doFetch: typeof fetch = fetch) {
+  const url = source === "nominatim"
+    ? "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&accept-language=en&q=" + encodeURIComponent(q)
+    : "https://photon.komoot.io/api/?limit=6&q=" + encodeURIComponent(q);
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 8000);
+  try {
+    const res = await doFetch(url, { signal: ctl.signal, headers: { "User-Agent": UA, "Accept": "application/json" } });
+    clearTimeout(timer);
+    if (!res.ok) return { status: 502, body: { error: "The search service answered " + res.status } };
+    const j = await res.json();
+    const items: Place[] = [];
+    if (source === "nominatim") {
+      for (const x of Array.isArray(j) ? j : []) {
+        const lat = parseFloat(x.lat), lon = parseFloat(x.lon);
+        if (!isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) continue;
+        const parts = String(x.display_name || "").split(",").map((p: string) => p.trim()).filter(Boolean);
+        const name = (x.name && String(x.name)) || parts[0] || "";
+        if (!name) continue;
+        const rest = parts[0] === name ? parts.slice(1) : parts;
+        items.push({ name, addr: rest.join(", "), lat, lon, src: "OpenStreetMap" });
+      }
+    } else {
+      for (const f of j?.features || []) {
+        const p = f.properties || {}, c = f.geometry?.coordinates;
+        if (!c || c.length < 2) continue;
+        const street = p.street ? p.street + (p.housenumber ? " " + p.housenumber : "") : "";
+        const name = p.name || street || p.city || "";
+        if (!name) continue;
+        const parts: string[] = [];
+        for (const x of [street, p.city || p.district || p.county, p.state, p.country]) {
+          if (x && x !== name && !parts.includes(x)) parts.push(x);
+        }
+        items.push({ name, addr: parts.join(", "), lat: c[1], lon: c[0], src: "OpenStreetMap" });
+      }
+    }
+    return { status: 200, body: { items } };
+  } catch {
+    clearTimeout(timer);
+    return { status: 502, body: { error: "Could not reach the search service" } };
+  }
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   let input = "";
   try {
     if (req.method === "POST") {
       const b = await req.json();
+      if (b?.mode === "search") {
+        const q = String(b.q || "").trim();
+        if (!q || q.length > 200) return json({ error: "Send the search text in q" }, 400);
+        const r = await searchPlaces(b.source === "nominatim" ? "nominatim" : "photon", q);
+        return json(r.body, r.status);
+      }
       input = String(b?.url || "");
     } else {
       input = new URL(req.url).searchParams.get("url") || "";
