@@ -24,6 +24,8 @@ h1{font-size:1.6rem;margin:0;letter-spacing:-.02em}
 nav{display:flex;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:4px}
 nav button{border:0;background:none;color:var(--muted);font:inherit;font-weight:600;padding:8px 14px;border-radius:7px;cursor:pointer}
 nav button[aria-current="page"]{background:var(--accent);color:var(--accent-ink)}
+.navwrap{display:flex;flex-direction:column;align-items:center;gap:3px}.ver{font-size:.7rem;color:var(--muted);letter-spacing:.04em}body.viewer .navwrap{display:none!important}
+.dayinfo>span:not(.based){display:inline-flex;align-items:center;gap:4px}.dayinfo svg.ic{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.dayinfo .ic-sunrise,.dayinfo .ic-sunset{color:#e08a1e}.dayinfo .ic-spring{color:#4caf50}.dayinfo .ic-summer{color:#f0a500}.dayinfo .ic-autumn{color:#c8641e}.dayinfo .ic-winter{color:#4aa3d8}.dayinfo .ic-tropical{color:#1fa38a}.dayinfo .ic-temp{color:#d9534f}.dayinfo .ic-humid{color:#2f8fd1}.dayinfo .ic-rain{color:#4a74c9}
 button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .page[hidden]{display:none}
 .tray{background:var(--tray);border:2px dashed var(--tray-line);border-radius:12px;padding:14px;margin-bottom:20px}
@@ -94,7 +96,7 @@ h1{display:flex;align-items:center;gap:10px}.logo{width:34px;height:34px;flex:no
 <div class="wrap">
 <header>
 <h1><img src="icon-512.png" class="logo" alt="" aria-hidden="true"><span>Plan</span></h1>
-<nav aria-label="Pages"><button id="t-itinerary" data-p="itinerary">Itinerary</button><button id="t-map" data-p="map">Map</button><button id="t-planner" data-p="planner">Planner</button><button id="t-locations" data-p="locations">Locations</button></nav>
+<div class="navwrap"><nav aria-label="Pages"><button id="t-itinerary" data-p="itinerary">Itinerary</button><button id="t-map" data-p="map">Map</button><button id="t-planner" data-p="planner">Planner</button><button id="t-locations" data-p="locations">Locations</button></nav><small class="ver">v2.0</small></div>
 </header>
 <div class="toolswrap">
 <div class="tools"><label for="tripSel">Trip</label><select id="tripSel" aria-label="Trip"></select><input type="text" id="tripNew" placeholder="New trip title" aria-label="New trip title"><button class="btn" id="addTrip">Add trip</button></div>
@@ -1163,18 +1165,42 @@ function resolveDayLocs(){
   return res;
 }
 function shortDate(s){var a=s.split("-");return new Date(+a[0],+a[1]-1,+a[2]).toLocaleDateString(undefined,{month:"short",day:"numeric"});}
+var IC={
+sunrise:'<svg class="ic ic-sunrise" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 18a5 5 0 0 0-10 0M12 2v7M4.22 10.22l1.42 1.42M1 18h2M21 18h2M18.36 11.64l1.42-1.42M23 22H1M8 6l4-4 4 4"/></svg>',
+sunset:'<svg class="ic ic-sunset" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 18a5 5 0 0 0-10 0M12 9V2M4.22 10.22l1.42 1.42M1 18h2M21 18h2M18.36 11.64l1.42-1.42M23 22H1M16 5l-4 4-4-4"/></svg>',
+temp:'<svg class="ic ic-temp" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg>',
+humid:'<svg class="ic ic-humid" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.7l5.7 5.7a8 8 0 1 1-11.4 0z"/></svg>',
+rain:'<svg class="ic ic-rain" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a9 9 0 0 0-9 9h18a9 9 0 0 0-9-9zM12 11v8a2 2 0 0 0 4 0"/></svg>'
+};
+var SEASON_IC={
+spring:'<path d="M7 20h10M10 20c5.5-2.5.8-6.4 3-10M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8zM14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/>',
+summer:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
+autumn:'<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10z"/><path d="M2 21c0-3 1.9-5.4 5.2-6.5C9.7 13.7 12 13 14 12"/>',
+winter:'<path d="M2 12h20M12 2v20M20 16l-4-4 4-4M4 8l4 4-4 4M16 4l-4 4-4-4M8 20l4-4 4 4"/>',
+tropical:'<path d="M12 22V11M12 11C10 6 5 6 3 8M12 11c2-5 7-5 9-3M12 11C11 7 9 4 6 3M12 11c1-4 3-7 6-8"/>'
+};
+function seasonHtml(name){
+  var k=/^tropical/i.test(name)?"tropical":String(name).toLowerCase();
+  if(!SEASON_IC[k])k="autumn";
+  return '<span title="Season: '+esc(name)+'">'+'<svg class="ic ic-'+k+'" viewBox="0 0 24 24" aria-hidden="true">'+SEASON_IC[k]+'</svg>'+esc(name)+'</span>';
+}
+function sunParts(dateStr,loc,tz){
+  var s=sunTimes(dateStr,loc.lat,loc.lon);
+  if(s.polar)return '<span>'+IC.sunrise+esc(s.polar==="day"?"Sun does not set":"Sun does not rise")+'</span>';
+  return '<span>'+IC.sunrise+'Sunrise '+esc(fmtClock(s.rise,tz,loc.lon))+'</span><span>'+IC.sunset+'Sunset '+esc(fmtClock(s.set,tz,loc.lon))+'</span>';
+}
 function dayInfoHtml(d){
   var loc=WX.dl[d.id];if(!loc)return "";
   var st=WX.L[loc.key]||{days:{},tz:""},e=st.days[d.date];
   var based=loc.src==="day"?"Based on "+loc.label+" ("+loc.n+" of "+loc.total+" pinned places this day)":"Based on "+loc.label+" (no pinned places this day, so using "+(loc.src==="previous day"?"the previous day's area":"the trip's main area")+")";
-  var h='<span class="based">'+esc(based)+'</span><span>'+esc(sunText(d.date,loc,st.tz))+'</span><span>'+esc(seasonFor(loc.lat,d.date))+'</span>';
+  var h='<span class="based">'+esc(based)+'</span>'+sunParts(d.date,loc,st.tz)+seasonHtml(seasonFor(loc.lat,d.date));
   if(e&&e.code!=null){
     var wi=wxInfo(e.code);
     h+='<span>'+wi[0]+' '+esc(wi[1])+(e.kind==="lastyear"?' <em>(last year, same date)</em>':(e.kind==="actual"?' <em>(actual)</em>':''))+'</span>';
-    if(e.max!=null&&e.min!=null)h+='<span>Temp '+Math.round(e.min)+'\u2013'+Math.round(e.max)+'\u00b0C'+(e.mean!=null?' (avg '+Math.round(e.mean)+'\u00b0C)':'')+'</span>';
-    if(e.rh!=null)h+='<span>Humidity '+Math.round(e.rh)+'%</span>';
-    if(e.kind==="forecast"&&e.pop!=null)h+='<span>Rain chance '+Math.round(e.pop)+'%</span>';
-    else if(e.prec!=null)h+='<span>Rain '+(+e.prec).toFixed(1)+' mm</span>';
+    if(e.max!=null&&e.min!=null)h+='<span>'+IC.temp+'Temp '+Math.round(e.min)+'\u2013'+Math.round(e.max)+'\u00b0C'+(e.mean!=null?' (avg '+Math.round(e.mean)+'\u00b0C)':'')+'</span>';
+    if(e.rh!=null)h+='<span>'+IC.humid+'Humidity '+Math.round(e.rh)+'%</span>';
+    if(e.kind==="forecast"&&e.pop!=null)h+='<span>'+IC.rain+'Rain chance '+Math.round(e.pop)+'%</span>';
+    else if(e.prec!=null)h+='<span>'+IC.rain+'Rain '+(+e.prec).toFixed(1)+' mm</span>';
   }else h+=WX.busy?'<span>Weather\u2026</span>':(st.err?'<span>Weather unavailable</span>':'');
   return h;
 }
