@@ -5,6 +5,25 @@ Format based on [Keep a Changelog](https://keepachangelog.com/). Versions use `M
 
 > Changes made before v2.0.0 were not tracked in this file.
 
+## [2.0.3] - 2026-12-17
+
+### Changed
+- Edge function (`index.ts`, deployed in Supabase as `resolve-link`): location search now falls back to the
+  other OpenStreetMap service (Photon <-> Nominatim) when the first one fails, and the error message lists
+  what each service answered (e.g. `photon: The search service answered 403; nominatim: ...`).
+- Edge function: the contact email in the User-Agent can now be set with the Supabase secret `CONTACT_EMAIL`
+  instead of editing the code. Nominatim may refuse requests that carry the placeholder address.
+- Version label updated to `v2.0.3`. **The edge function must be re-deployed in Supabase for this to take effect.**
+
+## [2.0.2] - 2026-12-16
+
+### Fixed
+- The "Back to top" button was hidden behind the Netlify badge on mobile.
+  It now sits one button height (44px) higher: bottom offset 16px -> 60px.
+
+### Changed
+- Version label updated to `v2.0.2`.
+
 ## [2.0.1] - 2026-12-15
 
 ### Changed

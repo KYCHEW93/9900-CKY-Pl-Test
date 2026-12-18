@@ -218,10 +218,13 @@ export async function resolve(input: string, doFetch: typeof fetch = fetch) {
 
 // ---- Place search through OpenStreetMap-based services (so the browser does not call them directly)
 export type Place = { name: string; addr: string; lat: number; lon: number; src: string };
-// Nominatim's rules ask for an identifying User-Agent. Put your own email address here.
-const UA = "PlanItineraryApp/1.0 (personal trip planner; contact: replace-with-your-email@example.com)";
+// Nominatim's rules ask for an identifying User-Agent with a real contact. A placeholder address
+// can get the request refused. Set your email as a Supabase secret named CONTACT_EMAIL
+// (Edge Functions > Secrets), or edit the fallback text below.
+const CONTACT = (typeof Deno !== "undefined" && Deno.env.get("CONTACT_EMAIL")) || "replace-with-your-email@example.com";
+const UA = "PlanItineraryApp/1.0 (personal trip planner; contact: " + CONTACT + ")";
 
-export async function searchPlaces(source: string, q: string, doFetch: typeof fetch = fetch) {
+async function searchOne(source: string, q: string, doFetch: typeof fetch = fetch) {
   const url = source === "nominatim"
     ? "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&accept-language=en&q=" + encodeURIComponent(q)
     : "https://photon.komoot.io/api/?limit=6&q=" + encodeURIComponent(q);
@@ -262,6 +265,19 @@ export async function searchPlaces(source: string, q: string, doFetch: typeof fe
     clearTimeout(timer);
     return { status: 502, body: { error: "Could not reach the search service" } };
   }
+}
+
+// Tries the requested service first; if it fails (refused, rate limited, unreachable) the other one is tried,
+// so one blocked service does not break location search. The error lists what each service answered.
+export async function searchPlaces(source: string, q: string, doFetch: typeof fetch = fetch) {
+  const order = source === "nominatim" ? ["nominatim", "photon"] : ["photon", "nominatim"];
+  const errs: string[] = [];
+  for (const s of order) {
+    const r = await searchOne(s, q, doFetch);
+    if (r.status === 200) return r;
+    errs.push(s + ": " + String((r.body as { error?: string }).error || r.status));
+  }
+  return { status: 502, body: { error: errs.join("; ") } };
 }
 
 Deno.serve(async (req: Request) => {
